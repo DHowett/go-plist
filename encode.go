@@ -104,6 +104,10 @@ func NewBinaryEncoder(w io.Writer) *Encoder {
 //
 // If the key is "-", the field is ignored.
 //
+// Keys may contain commas (e.g. `plist:"Ap,ProductType"`); only a recognized
+// trailing flag is stripped. To use a key that itself ends in a flag name,
+// add a trailing comma: `plist:"foo,omitempty,"` yields the key "foo,omitempty".
+//
 // Anonymous struct fields are encoded as if their exported fields were exposed via the outer struct.
 //
 // Pointer values encode as the value pointed to.

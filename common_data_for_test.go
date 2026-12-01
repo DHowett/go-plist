@@ -265,6 +265,23 @@ var tests = []TestData{
 		},
 	},
 	{
+		Name: "Structure with commas in keys",
+		Value: struct {
+			ProductType string `plist:"Ap,ProductType"`
+			BoardID     string `plist:"Ap,BoardID,omitempty"`
+			Plain       string `plist:"plain-key"`
+		}{
+			ProductType: "Macmini9,1",
+			Plain:       "ok",
+		},
+		Documents: map[int][]byte{
+			OpenStepFormat: []byte(`{"Ap,ProductType"="Macmini9,1";"plain-key"=ok;}`),
+			GNUStepFormat:  []byte(`{"Ap,ProductType"="Macmini9,1";plain-key=ok;}`),
+			XMLFormat:      []byte(xmlPreamble + `<plist version="1.0"><dict><key>Ap,ProductType</key><string>Macmini9,1</string><key>plain-key</key><string>ok</string></dict></plist>`),
+			BinaryFormat:   []byte{98, 112, 108, 105, 115, 116, 48, 48, 210, 1, 2, 3, 4, 94, 65, 112, 44, 80, 114, 111, 100, 117, 99, 116, 84, 121, 112, 101, 89, 112, 108, 97, 105, 110, 45, 107, 101, 121, 90, 77, 97, 99, 109, 105, 110, 105, 57, 44, 49, 82, 111, 107, 8, 13, 28, 38, 49, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 52},
+		},
+	},
+	{
 		Name: "Structure with Anonymous Embeds",
 		Value: EmbedA{
 			EmbedC: EmbedC{
