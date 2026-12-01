@@ -113,7 +113,6 @@ func getTypeInfo(typ reflect.Type) (*typeInfo, error) {
 func structFieldInfo(typ reflect.Type, f *reflect.StructField) (*fieldInfo, error) {
 	finfo := &fieldInfo{idx: f.Index}
 
-	// Split the tag from the xml namespace if necessary.
 	tag := f.Tag.Get("plist")
 
 	// Parse flags. Only recognized trailing options are stripped so that
@@ -122,20 +121,17 @@ func structFieldInfo(typ reflect.Type, f *reflect.StructField) (*fieldInfo, erro
 		switch tag[idx+1:] {
 		case "omitempty":
 			finfo.omitEmptyDepthMap = 1 << uint(len(f.Index)-1)
-			tag = tag[:idx]
+			fallthrough
 		case "":
 			tag = tag[:idx]
 		}
 	}
 
-	if tag == "" {
-		// If the name part of the tag is completely empty,
-		// use the field name
-		finfo.name = f.Name
-		return finfo, nil
-	}
-
+	// An empty key means "use the field name".
 	finfo.name = tag
+	if tag == "" {
+		finfo.name = f.Name
+	}
 	return finfo, nil
 }
 
