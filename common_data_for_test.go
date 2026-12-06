@@ -267,8 +267,8 @@ var tests = []TestData{
 	{
 		Name: "Structure with commas in keys",
 		Value: struct {
-			ProductType string `plist:"Ap,ProductType"`
-			BoardID     string `plist:"Ap,BoardID,omitempty"`
+			ProductType string `plist:"'Ap,ProductType'"`
+			BoardID     string `plist:"'Ap,BoardID',omitempty"`
 			Plain       string `plist:"plain-key"`
 		}{
 			ProductType: "Macmini9,1",
