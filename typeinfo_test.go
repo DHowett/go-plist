@@ -15,7 +15,6 @@ func TestStructFieldInfoTags(t *testing.T) {
 		CommaKeyOmitEmpty   string `plist:"'Ap,BoardID',omitempty"`
 		MultiCommaKey       string `plist:"'a,b,c'"`
 		MultiCommaOmitEmpty string `plist:"'x,y,z',omitempty"`
-		LiteralDash         string `plist:"'-'"`
 		LiteralDashLegacy   string `plist:"-,"`
 		LiteralOmitEmptyKey string `plist:"'foo,omitempty'"`
 		EscapedQuotes       string `plist:"'it\\'s \"quoted\"'"`
@@ -46,8 +45,6 @@ func TestStructFieldInfoTags(t *testing.T) {
 		{"EmptyQuoted", "", false},
 	}
 
-	// LiteralDash and LiteralDashLegacy share the key "-"; addFieldInfo keeps
-	// the later one at the same depth, so test LiteralDash separately below.
 	tinfo, err := getTypeInfo(reflect.TypeOf(sample{}))
 	if err != nil {
 		t.Fatalf("getTypeInfo: %v", err)

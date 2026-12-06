@@ -119,7 +119,6 @@ func structFieldInfo(typ reflect.Type, f *reflect.StructField) (*fieldInfo, erro
 	tag := f.Tag.Get("plist")
 
 	var name, rest string
-	var hasName bool
 	if strings.HasPrefix(tag, "'") {
 		var err error
 		name, rest, err = parseSingleQuoted(tag)
@@ -132,28 +131,22 @@ func structFieldInfo(typ reflect.Type, f *reflect.StructField) (*fieldInfo, erro
 			}
 			rest = rest[1:]
 		}
-		hasName = true
-	} else if idx := strings.IndexByte(tag, ','); idx >= 0 {
-		name, rest = tag[:idx], tag[idx+1:]
-		hasName = name != ""
 	} else {
 		name = tag
-		hasName = name != ""
-	}
-
-	if rest != "" {
-		for _, flag := range strings.Split(rest, ",") {
-			switch flag {
-			case "omitempty":
-				finfo.omitEmptyDepthMap = 1 << uint(len(f.Index)-1)
-			}
+		if idx := strings.IndexByte(tag, ','); idx >= 0 {
+			name, rest = tag[:idx], tag[idx+1:]
+		}
+		if name == "" {
+			name = f.Name
 		}
 	}
+	finfo.name = name
 
-	if hasName {
-		finfo.name = name
-	} else {
-		finfo.name = f.Name
+	for _, flag := range strings.Split(rest, ",") {
+		switch flag {
+		case "omitempty":
+			finfo.omitEmptyDepthMap = 1 << uint(len(f.Index)-1)
+		}
 	}
 	return finfo, nil
 }
