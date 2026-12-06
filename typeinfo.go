@@ -1,9 +1,12 @@
 package plist
 
 import (
+	"fmt"
 	"reflect"
+	"strconv"
 	"strings"
 	"sync"
+	"unicode/utf8"
 )
 
 func isEmptyValue(v reflect.Value) bool {
@@ -113,31 +116,73 @@ func getTypeInfo(typ reflect.Type) (*typeInfo, error) {
 func structFieldInfo(typ reflect.Type, f *reflect.StructField) (*fieldInfo, error) {
 	finfo := &fieldInfo{idx: f.Index}
 
-	// Split the tag from the xml namespace if necessary.
 	tag := f.Tag.Get("plist")
 
-	// Parse flags.
-	tokens := strings.Split(tag, ",")
-	tag = tokens[0]
-	if len(tokens) > 1 {
-		tag = tokens[0]
-		for _, flag := range tokens[1:] {
-			switch flag {
-			case "omitempty":
-				finfo.omitEmptyDepthMap = 1 << uint(len(f.Index)-1)
+	var name, rest string
+	if strings.HasPrefix(tag, "'") {
+		var err error
+		name, rest, err = parseSingleQuoted(tag)
+		if err != nil {
+			return nil, fmt.Errorf("plist: field %s.%s has malformed tag: %v", typ.Name(), f.Name, err)
+		}
+		if rest != "" {
+			if !strings.HasPrefix(rest, ",") {
+				return nil, fmt.Errorf("plist: field %s.%s has unexpected characters after quoted name in tag %q", typ.Name(), f.Name, tag)
 			}
+			rest = rest[1:]
+		}
+	} else {
+		name = tag
+		if idx := strings.IndexByte(tag, ','); idx >= 0 {
+			name, rest = tag[:idx], tag[idx+1:]
+		}
+		if name == "" {
+			name = f.Name
 		}
 	}
+	finfo.name = name
 
-	if tag == "" {
-		// If the name part of the tag is completely empty,
-		// use the field name
-		finfo.name = f.Name
-		return finfo, nil
+	for _, flag := range strings.Split(rest, ",") {
+		switch flag {
+		case "omitempty":
+			finfo.omitEmptyDepthMap = 1 << uint(len(f.Index)-1)
+		}
 	}
-
-	finfo.name = tag
 	return finfo, nil
+}
+
+// parseSingleQuoted parses a single-quoted string at the start of in using Go
+// string escape syntax (matching encoding/json/v2), returning the unquoted
+// value and the remaining unconsumed suffix.
+func parseSingleQuoted(in string) (string, string, error) {
+	var inEscape bool
+	b := []byte{'"'}
+	n := 1 // skip opening '\''
+	for n < len(in) {
+		r, rn := utf8.DecodeRuneInString(in[n:])
+		switch {
+		case inEscape:
+			if r == '\'' {
+				b = b[:len(b)-1] // unescape \' => '
+			}
+			inEscape = false
+		case r == '\\':
+			inEscape = true
+		case r == '"':
+			b = append(b, '\\') // escape " => \"
+		case r == '\'':
+			b = append(b, '"')
+			n++
+			out, err := strconv.Unquote(string(b))
+			if err != nil {
+				return "", "", fmt.Errorf("invalid single-quoted string: %s", in[:n])
+			}
+			return out, in[n:], nil
+		}
+		b = append(b, in[n:n+rn]...)
+		n += rn
+	}
+	return "", "", fmt.Errorf("single-quoted string not terminated: %s", in)
 }
 
 // addFieldInfo adds finfo to tinfo.fields if there are no

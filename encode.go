@@ -104,6 +104,11 @@ func NewBinaryEncoder(w io.Writer) *Encoder {
 //
 // If the key is "-", the field is ignored.
 //
+// Keys containing commas, quotes, or other special characters may be
+// single-quoted using Go string escape syntax, matching encoding/json/v2
+// (e.g. `plist:"'Ap,ProductType'"`, `plist:"'Ap,BoardID',omitempty"`,
+// or `plist:"'-'"` for a literal "-").
+//
 // Anonymous struct fields are encoded as if their exported fields were exposed via the outer struct.
 //
 // Pointer values encode as the value pointed to.

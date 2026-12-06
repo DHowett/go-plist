@@ -50,7 +50,10 @@ func (p *Encoder) marshalTextInterface(marshalable encoding.TextMarshaler) cfVal
 
 // marshalStruct marshals a reflected struct value to a plist dictionary
 func (p *Encoder) marshalStruct(typ reflect.Type, val reflect.Value) cfValue {
-	tinfo, _ := getTypeInfo(typ)
+	tinfo, err := getTypeInfo(typ)
+	if err != nil {
+		panic(err)
+	}
 
 	dict := &cfDictionary{
 		keys:   make([]string, 0, len(tinfo.fields)),
