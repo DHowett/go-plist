@@ -99,12 +99,12 @@ func TestStructFieldInfoMalformedTags(t *testing.T) {
 	}
 
 	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
+		subtest(t, tc.name, func(t *testing.T) {
 			if _, err := getTypeInfo(reflect.TypeOf(tc.val)); err == nil {
-				t.Fatalf("getTypeInfo(%s): expected error, got nil", tc.name)
+				t.Errorf("getTypeInfo(%s): expected error, got nil", tc.name)
 			}
 			if _, err := Marshal(tc.val, XMLFormat); err == nil {
-				t.Fatalf("Marshal(%s): expected error, got nil", tc.name)
+				t.Errorf("Marshal(%s): expected error, got nil", tc.name)
 			}
 		})
 	}
