@@ -238,3 +238,23 @@ func ExampleDecoder_Decode() {
 
 	// Output: {6.0 8388608 1 com.apple.diskimage.sparsebundle 4398046511104}
 }
+
+func TestUnmarshalIntoPopulatedInterface(t *testing.T) {
+	type person struct{ Name string }
+	var dst interface{} = person{}
+	data := []byte(`<plist version="1.0"><dict><key>Name</key><string>Deka</string></dict></plist>`)
+	if _, err := Unmarshal(data, &dst); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(dst, map[string]interface{}{"Name": "Deka"}) {
+		t.Fatalf("got %#v (%T), want a dictionary", dst, dst)
+	}
+
+	var concrete person
+	if _, err := Unmarshal(data, &concrete); err != nil {
+		t.Fatal(err)
+	}
+	if concrete.Name != "Deka" {
+		t.Fatalf("unexpected concrete value: %#v", concrete)
+	}
+}

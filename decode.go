@@ -89,10 +89,11 @@ func NewDecoder(r io.ReadSeeker) *Decoder {
 //
 // When given a nil pointer, Unmarshal allocates a new value for it to point to.
 //
-// To decode property list values into an interface value, Unmarshal decodes the property list into the concrete value contained
-// in the interface value. If the interface value is nil, Unmarshal stores one of the following in the interface value:
+// When decoding into an empty interface, Unmarshal replaces any existing value
+// with one of the following Go values. To decode into a particular concrete type,
+// pass a pointer to a value of that type instead of a pointer to the interface.
 //
-//     string, bool, uint64, float64
+//     string, bool, int64, uint64, float32, float64, time.Time
 //     plist.UID for "CoreFoundation Keyed Archiver UIDs" (convertible to uint64)
 //     []byte, for plist data
 //     []interface{}, for plist arrays
